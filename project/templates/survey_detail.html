@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Survey: {{ survey.title }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="h3 mb-0">{{ survey.title }}</h1>
+                    <p class="text-muted mb-0">{{ survey.description }}</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        
+                        {% for question in survey.questions.all %}
+                            <div class="question-block mb-4 p-3 border rounded">
+                                <h5 class="mb-3">
+                                    <span class="badge bg-primary me-2">Q{{ question.order }}</span>
+                                    {{ question.text }}
+                                    {% if question.required %}
+                                        <span class="text-danger">*</span>
+                                    {% endif %}
+                                </h5>
+                                
+                                {% if question.question_type == 'text' %}
+                                    <div class="mb-3">
+                                        <textarea name="question_{{ question.id }}" class="form-control" rows="3" 
+                                                  placeholder="Type your answer here..." 
+                                                  {% if question.required %}required{% endif %}></textarea>
+                                    </div>
+                                    
+                                {% elif question.question_type == 'radio' %}
+                                    <div class="mb-3">
+                                        {% for choice in question.choices.all %}
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" 
+                                                       name="question_{{ question.id }}" 
+                                                       id="choice_{{ choice.id }}" 
+                                                       value="{{ choice.id }}"
+                                                       {% if question.required %}required{% endif %}>
+                                                <label class="form-check-label" for="choice_{{ choice.id }}">
+                                                    {{ choice.text }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                {% elif question.question_type == 'checkbox' %}
+                                    <div class="mb-3">
+                                        {% for choice in question.choices.all %}
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" 
+                                                       name="question_{{ question.id }}" 
+                                                       id="choice_{{ choice.id }}" 
+                                                       value="{{ choice.id }}">
+                                                <label class="form-check-label" for="choice_{{ choice.id }}">
+                                                    {{ choice.text }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                {% elif question.question_type == 'multiple_choice' %}
+                                    <div class="mb-3">
+                                        {% for choice in question.choices.all %}
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" 
+                                                       name="question_{{ question.id }}" 
+                                                       id="choice_{{ choice.id }}" 
+                                                       value="{{ choice.id }}"
+                                                       {% if question.required %}required{% endif %}>
+                                                <label class="form-check-label" for="choice_{{ choice.id }}">
+                                                    {{ choice.text }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'news:survey_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Surveys
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i>Submit Survey
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Surveys{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Surveys</h1>
+        {% if user.is_authenticated and user.is_superuser %}
+            <a class="btn btn-success" href="{% url 'news:survey_create' %}">
+                <i class="fas fa-plus me-1"></i>Create Survey
+            </a>
+        {% endif %}
+    </div>
+
+    {% if surveys %}
+        <div class="row">
+            {% for survey in surveys %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">{{ survey.title }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">{{ survey.description }}</p>
+                            
+                            <!-- Slot Information -->
+                            <div class="row text-center mb-3">
+                                <div class="col-4">
+                                    <div class="border rounded p-2">
+                                        <h6 class="mb-0 text-primary">{{ survey.max_slots }}</h6>
+                                        <small class="text-muted">Total Slots</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="border rounded p-2">
+                                        <h6 class="mb-0 text-success">{{ survey.available_slots }}</h6>
+                                        <small class="text-muted">Available</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="border rounded p-2">
+                                        <h6 class="mb-0 text-warning">{{ survey.questions.count }}</h6>
+                                        <small class="text-muted">Questions</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Status Badge -->
+                            {% if survey.has_available_slot %}
+                                <span class="badge bg-success mb-2">Slots Available</span>
+                            {% else %}
+                                <span class="badge bg-danger mb-2">No Slots Left</span>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ survey.slot_duration_hours }}h slots
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>{{ survey.created_at|date:'M d, Y' }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                {% if user.is_authenticated and user.is_superuser %}
+                                    <!-- Superuser Actions -->
+                                    <a href="{% url 'news:survey_edit' survey.pk %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-edit me-1"></i>Edit
+                                    </a>
+                                    <a href="{% url 'news:survey_detail' survey.pk %}" class="btn btn-info btn-sm">
+                                        <i class="fas fa-eye me-1"></i>View
+                                    </a>
+                                {% elif user.is_authenticated and user.profile.is_vip %}
+                                    <!-- VIP User Actions -->
+                                    {% if survey.has_available_slot %}
+                                        <a href="{% url 'news:survey_detail' survey.pk %}" class="btn btn-success btn-sm">
+                                            <i class="fas fa-play me-1"></i>Take Survey
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">No slots available</span>
+                                    {% endif %}
+                                {% else %}
+                                    <!-- Regular User -->
+                                    <span class="text-muted">VIP access required</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-poll fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No surveys yet</h4>
+            {% if user.is_authenticated and user.is_superuser %}
+                <p class="text-muted">Create your first survey to get started!</p>
+                <a href="{% url 'news:survey_create' %}" class="btn btn-primary">Create Survey</a>
+            {% else %}
+                <p class="text-muted">Surveys will appear here once created.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

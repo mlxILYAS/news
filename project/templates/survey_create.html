@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Survey{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-plus me-2"></i>Create New Survey
+                    </h3>
+                    <p class="text-muted mb-0">Create a survey with limited slots for VIP users</p>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            Please correct the errors below.
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">Survey Title</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="text-danger">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.max_slots.id_for_label }}" class="form-label">Maximum Slots</label>
+                                    {{ form.max_slots }}
+                                    <small class="form-text text-muted">How many VIP users can take this survey</small>
+                                    {% if form.max_slots.errors %}
+                                    <div class="text-danger">{{ form.max_slots.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.slot_duration_hours.id_for_label }}" class="form-label">Slot Duration (Hours)</label>
+                                    {{ form.slot_duration_hours }}
+                                    <small class="form-text text-muted">How long each slot is valid</small>
+                                    {% if form.slot_duration_hours.errors %}
+                                    <div class="text-danger">{{ form.slot_duration_hours.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'news:survey_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Create Survey
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Info Card -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>How It Works
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-edit fa-2x text-primary mb-2"></i>
+                            <h6>1. Create Survey</h6>
+                            <small class="text-muted">Set title, description, and slot limits</small>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-question-circle fa-2x text-warning mb-2"></i>
+                            <h6>2. Add Questions</h6>
+                            <small class="text-muted">Create questions with correct answers</small>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-users fa-2x text-success mb-2"></i>
+                            <h6>3. VIP Users Answer</h6>
+                            <small class="text-muted">Limited slots available for VIP members</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
